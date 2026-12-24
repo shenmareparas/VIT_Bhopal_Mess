@@ -7,9 +7,21 @@ import 'package:vit_bhopal_mess/widgets/responsive_layout.dart';
 class Developer extends StatelessWidget {
   const Developer({super.key});
 
+  static int _calculateAge(DateTime birthDate) {
+    final now = DateTime.now();
+    var age = now.year - birthDate.year;
+    if (now.month < birthDate.month ||
+        (now.month == birthDate.month && now.day < birthDate.day)) {
+      age--;
+    }
+    return age;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final parasAge = _calculateAge(DateTime(2003, 5, 26));
+    final amanAge = _calculateAge(DateTime(2001, 11, 13));
 
     return Scaffold(
       appBar: AppBar(
@@ -42,7 +54,7 @@ class Developer extends StatelessWidget {
                 index: 1,
                 child: DevCard(
                   name: "Paras Shenmare",
-                  description: "21 | Yavatmal, Maharashtra",
+                  description: "$parasAge | Yavatmal, Maharashtra",
                   image: "assets/images/paras_shenmare.jpg",
                   socials: [
                     Socials(
@@ -68,7 +80,7 @@ class Developer extends StatelessWidget {
                       tooltip: "Instagram",
                       iconSize: 22,
                       icon: const FaIcon(FontAwesomeIcons.instagram),
-                      link: "https://www.instagram.com/paras_shenmare",
+                      link: "https://www.instagram.com/parasshenmare/",
                     ),
                   ],
                 ),
@@ -94,7 +106,7 @@ class Developer extends StatelessWidget {
                 index: 3,
                 child: DevCard(
                   name: "Aman Kumar",
-                  description: "22 | Meerut, Uttar Pradesh",
+                  description: "$amanAge | Meerut, Uttar Pradesh",
                   image: "assets/images/aman_singh.jpg",
                   socials: [
                     Socials(
