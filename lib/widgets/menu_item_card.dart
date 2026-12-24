@@ -1,14 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vit_bhopal_mess/models/menu_item.dart';
+import 'package:vit_bhopal_mess/utils/app_motion.dart';
 
 class MenuItemCard extends StatefulWidget {
   final MenuItem item;
-  final VoidCallback onQuantityChanged;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
 
   const MenuItemCard({
     super.key,
     required this.item,
-    required this.onQuantityChanged,
+    required this.onIncrement,
+    required this.onDecrement,
   });
 
   @override
@@ -17,6 +20,14 @@ class MenuItemCard extends StatefulWidget {
 
 class _MenuItemCardState extends State<MenuItemCard> {
   bool _isHovered = false;
+
+  @override
+  void didUpdateWidget(covariant MenuItemCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.name != widget.item.name && _isHovered) {
+      _isHovered = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +41,8 @@ class _MenuItemCardState extends State<MenuItemCard> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.shortDuration,
+        curve: AppMotion.standardCurve,
         decoration: BoxDecoration(
           color: hasQuantity
               ? colorScheme.primary.withValues(alpha: 0.12)
@@ -87,9 +99,7 @@ class _MenuItemCardState extends State<MenuItemCard> {
                   item.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: theme.textTheme.titleMediumEmphasized?.copyWith(
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -101,9 +111,8 @@ class _MenuItemCardState extends State<MenuItemCard> {
               children: [
                 Text(
                   '₹${item.price}',
-                  style: TextStyle(
+                  style: theme.textTheme.titleLargeEmphasized?.copyWith(
                     fontSize: 18,
-                    fontWeight: FontWeight.w800,
                     color: colorScheme.primary,
                   ),
                 ),
@@ -115,45 +124,64 @@ class _MenuItemCardState extends State<MenuItemCard> {
                       color: colorScheme.outlineVariant.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (hasQuantity) ...[
+                  child: AnimatedSize(
+                    duration: AppMotion.shortDuration,
+                    curve: AppMotion.emphasizedCurve,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: AppMotion.shortDuration,
+                          switchInCurve: AppMotion.emphasizedCurve,
+                          switchOutCurve: AppMotion.exitCurve,
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: animation,
+                              child: child,
+                            ),
+                          ),
+                          child: hasQuantity
+                              ? Row(
+                                  key: const ValueKey<String>('qty_controls'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      iconSize: 18,
+                                      visualDensity: VisualDensity.compact,
+                                      icon: const Icon(Icons.remove_rounded),
+                                      tooltip: 'Remove',
+                                      onPressed: widget.onDecrement,
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4),
+                                      child: RollingCounterText(
+                                        text: '${item.quantity}',
+                                        style: theme
+                                            .textTheme.titleSmallEmphasized
+                                            ?.copyWith(
+                                          color: colorScheme.primary,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey<String>('qty_empty'),
+                                ),
+                        ),
                         IconButton(
                           iconSize: 18,
                           visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.remove_rounded),
-                          tooltip: 'Remove',
-                          onPressed: () {
-                            if (item.quantity > 0) {
-                              item.quantity--;
-                              widget.onQuantityChanged();
-                            }
-                          },
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            '${item.quantity}',
-                            style: TextStyle(
-                              color: colorScheme.primary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                            ),
-                          ),
+                          icon: const Icon(Icons.add_rounded),
+                          tooltip: 'Add',
+                          onPressed: widget.onIncrement,
                         ),
                       ],
-                      IconButton(
-                        iconSize: 18,
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.add_rounded),
-                        tooltip: 'Add',
-                        onPressed: () {
-                          item.quantity++;
-                          widget.onQuantityChanged();
-                        },
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],

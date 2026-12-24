@@ -1,11 +1,9 @@
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:easy_splash_screen/easy_splash_screen.dart';
 import 'package:vit_bhopal_mess/models/map.dart';
 import 'package:vit_bhopal_mess/provider/canteen_view_model.dart';
 import 'package:vit_bhopal_mess/provider/mess_provider.dart';
@@ -19,11 +17,17 @@ void main() async {
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   }
 
-  ThemeProvider themeProvider = ThemeProvider();
+  final themeProvider = ThemeProvider();
   await themeProvider.initializeTheme();
 
-  MessProvider messProvider = MessProvider();
+  final messProvider = MessProvider();
   await messProvider.loadSelectedMess();
+
+  final prefs = await SharedPreferences.getInstance();
+  final isFirstLaunch = prefs.getBool('firstLaunch') ?? true;
+  if (isFirstLaunch) {
+    await prefs.setBool('firstLaunch', false);
+  }
 
   runApp(
     MultiProvider(
@@ -33,18 +37,16 @@ void main() async {
         ChangeNotifierProvider<CanteenViewModel>(
           create: (_) => CanteenViewModel(catalogItems: items),
         ),
+        ChangeNotifierProvider<MayuriViewModel>(
+          create: (_) => MayuriViewModel(catalogItems: itemsM),
+        ),
+        ChangeNotifierProvider<UnderBellyViewModel>(
+          create: (_) => UnderBellyViewModel(catalogItems: itemsUB),
+        ),
       ],
-      child: const MyApp(),
+      child: MyApp(isFirstLaunch: isFirstLaunch),
     ),
   );
-}
-
-Future<Widget> firstScreen() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  bool isFirstLaunch = prefs.getBool('firstLaunch') ?? true;
-
-  await prefs.setBool('firstLaunch', false);
-  return isFirstLaunch ? const Welcome() : const HomeScreen();
 }
 
 class AppScrollBehavior extends MaterialScrollBehavior {
@@ -60,50 +62,30 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final bool isFirstLaunch;
+
+  const MyApp({super.key, required this.isFirstLaunch});
 
   @override
   Widget build(BuildContext context) {
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, _) {
-        final activeTheme = themeProvider.currentTheme;
-        final colorScheme = activeTheme.colorScheme;
-        final isDark = colorScheme.brightness == Brightness.dark;
-
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           scrollBehavior: const AppScrollBehavior(),
           theme: themeProvider.lightThemeData,
           darkTheme: themeProvider.darkThemeData,
           themeMode: themeProvider.themeMode,
-          title: "VIT Bhopal Mess",
-          home: EasySplashScreen(
-            logo: Image.asset('assets/images/icon_circle.png'),
-            logoWidth: 90,
-            title: Text(
-              "VIT Bhopal Mess",
-              style: TextStyle(
-                fontSize: 28,
-                color: isDark ? colorScheme.onSurface : colorScheme.primary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-              ),
-            ),
-            backgroundColor: colorScheme.surface,
-            showLoader: false,
-            durationInSeconds: 1,
-            navigator: FutureBuilder<Widget>(
-              future: firstScreen(),
-              builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
-                if (snapshot.hasData) {
-                  return snapshot.data!;
-                } else {
-                  return Container();
-                }
-              },
-            ),
-          ),
-        ).animate().fadeIn(duration: 400.ms);
+          title: 'VIT Bhopal Mess',
+          builder: (context, child) {
+            final size = MediaQuery.sizeOf(context);
+            if (size.width < 10 || size.height < 10) {
+              return const SizedBox.shrink();
+            }
+            return child ?? const SizedBox.shrink();
+          },
+          home: isFirstLaunch ? const Welcome() : const HomeScreen(),
+        );
       },
     );
   }

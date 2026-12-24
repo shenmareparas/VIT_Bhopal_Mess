@@ -52,6 +52,16 @@ class MessProvider with ChangeNotifier {
     'Dinner (19:30 to 21:00)',
   ];
 
+  static const Map<String, String> mealTimes = {
+    'Breakfast': '7:30 – 9:00 AM',
+    'Lunch': '12:00 – 2:30 PM',
+    'Snacks': '5:00 – 6:30 PM',
+    'Dinner': '7:30 – 9:00 PM',
+  };
+
+  String get todayName => DateFormat('EEEE').format(DateTime.now());
+  String get currentMealNow => calculateMealTime(DateTime.now());
+
   static String calculateMealTime(DateTime time) {
     int hour = time.hour;
     int minute = time.minute;

@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:vit_bhopal_mess/models/menu_item.dart';
+import 'package:vit_bhopal_mess/utils/app_motion.dart';
 
 class DesktopCartPanel extends StatelessWidget {
   final List<MenuItem> selectedItems;
@@ -10,7 +11,8 @@ class DesktopCartPanel extends StatelessWidget {
   final int selectedCount;
   final String? phoneNumber;
   final VoidCallback onClearCart;
-  final VoidCallback onCartUpdated;
+  final ValueChanged<MenuItem> onIncrement;
+  final ValueChanged<MenuItem> onDecrement;
   final VoidCallback? onOpenFullCart;
   final String title;
 
@@ -21,7 +23,8 @@ class DesktopCartPanel extends StatelessWidget {
     required this.selectedCount,
     this.phoneNumber,
     required this.onClearCart,
-    required this.onCartUpdated,
+    required this.onIncrement,
+    required this.onDecrement,
     this.onOpenFullCart,
     this.title = 'Order Summary',
   });
@@ -67,9 +70,8 @@ class DesktopCartPanel extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       title,
-                      style: TextStyle(
+                      style: theme.textTheme.titleMediumEmphasized?.copyWith(
                         fontSize: 18,
-                        fontWeight: FontWeight.w700,
                         color: colorScheme.onSurface,
                       ),
                     ),
@@ -94,124 +96,119 @@ class DesktopCartPanel extends StatelessWidget {
           ),
           // Cart Items List
           Expanded(
-            child: !hasItems
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.add_shopping_cart_rounded,
-                            size: 48,
-                            color: colorScheme.onSurfaceVariant
-                                .withValues(alpha: 0.5),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Your cart is empty',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: colorScheme.onSurface,
+            child: ContentSwitcher(
+              child: !hasItems
+                  ? Center(
+                      key: const ValueKey<String>('empty_cart'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.add_shopping_cart_rounded,
+                              size: 48,
+                              color: colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.5),
                             ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Click + on any dish to add to your order',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: colorScheme.onSurfaceVariant,
+                            const SizedBox(height: 12),
+                            Text(
+                              'Your cart is empty',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.onSurface,
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 6),
+                            Text(
+                              'Click + on any dish to add to your order',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                    )
+                  : ListView.separated(
+                      key: const ValueKey<String>('populated_cart'),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      itemCount: selectedItems.length,
+                      separatorBuilder: (_, __) => Divider(
+                        height: 12,
+                        color:
+                            colorScheme.outlineVariant.withValues(alpha: 0.2),
+                      ),
+                      itemBuilder: (context, index) {
+                        final item = selectedItems[index];
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.name,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  RollingCounterText(
+                                    text:
+                                        '₹${(item.price * item.quantity).toStringAsFixed(0)}',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerHigh,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    iconSize: 16,
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(Icons.remove_rounded),
+                                    onPressed: () => onDecrement(item),
+                                  ),
+                                  RollingCounterText(
+                                    text: '${item.quantity}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    iconSize: 16,
+                                    visualDensity: VisualDensity.compact,
+                                    icon: const Icon(Icons.add_rounded),
+                                    onPressed: () => onIncrement(item),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    itemCount: selectedItems.length,
-                    separatorBuilder: (_, __) => Divider(
-                      height: 12,
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.2),
-                    ),
-                    itemBuilder: (context, index) {
-                      final item = selectedItems[index];
-                      return Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.name,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: colorScheme.onSurface,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '₹${(item.price * item.quantity).toStringAsFixed(0)}',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: colorScheme.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  iconSize: 16,
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(Icons.remove_rounded),
-                                  onPressed: () {
-                                    if (item.quantity > 0) {
-                                      item.quantity--;
-                                      if (item.quantity == 0) {
-                                        selectedItems.removeAt(index);
-                                      }
-                                      onCartUpdated();
-                                    }
-                                  },
-                                ),
-                                Text(
-                                  '${item.quantity}',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: colorScheme.primary,
-                                  ),
-                                ),
-                                IconButton(
-                                  iconSize: 16,
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(Icons.add_rounded),
-                                  onPressed: () {
-                                    item.quantity++;
-                                    onCartUpdated();
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
+            ),
           ),
           // Bottom Summary & Actions
           if (hasItems) ...[
@@ -234,11 +231,11 @@ class DesktopCartPanel extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      Text(
-                        '₹${totalPrice.toStringAsFixed(0)}',
-                        style: TextStyle(
+                      RollingCounterText(
+                        text: '₹${totalPrice.toStringAsFixed(0)}',
+                        style:
+                            theme.textTheme.headlineSmallEmphasized?.copyWith(
                           fontSize: 20,
-                          fontWeight: FontWeight.w800,
                           color: colorScheme.primary,
                         ),
                       ),
@@ -249,9 +246,6 @@ class DesktopCartPanel extends StatelessWidget {
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
                       ),
                       onPressed: () async {
                         final messageText =
@@ -270,9 +264,6 @@ class DesktopCartPanel extends StatelessWidget {
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(40),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
                       ),
                       onPressed: () async {
                         final Uri call = Uri(scheme: 'tel', path: phoneNumber);
@@ -285,9 +276,6 @@ class DesktopCartPanel extends StatelessWidget {
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
                       ),
                       onPressed: onOpenFullCart,
                       icon: const Icon(Icons.arrow_forward_rounded, size: 16),

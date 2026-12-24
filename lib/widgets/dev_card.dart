@@ -40,11 +40,12 @@ class DevCard extends StatelessWidget {
                     children: [
                       Text(
                         name,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onSurface,
-                        ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleLargeEmphasized
+                            ?.copyWith(
+                              color: colorScheme.onSurface,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -68,7 +69,10 @@ class DevCard extends StatelessWidget {
                   ),
                   child: CircleAvatar(
                     radius: 44,
-                    backgroundImage: AssetImage(image),
+                    backgroundImage: ResizeImage(
+                      AssetImage(image),
+                      width: 264,
+                    ),
                   ),
                 ),
               ],

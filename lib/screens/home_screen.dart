@@ -191,6 +191,7 @@ class HomeScreen extends StatelessWidget {
           return PopupMenuButton<String>(
             position: PopupMenuPosition.under,
             offset: const Offset(0, 10),
+            borderRadius: BorderRadius.circular(21),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),
               side: BorderSide(
@@ -200,7 +201,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: "More Options",
             onSelected: handleSelected,
             itemBuilder: (BuildContext context) => menuItems,
-            child: Container(
+            child: Ink(
               height: 42,
               width: 42,
               decoration: BoxDecoration(
@@ -277,9 +278,8 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Text(
                     'VIT Bhopal Mess',
-                    style: TextStyle(
+                    style: theme.textTheme.titleLargeEmphasized?.copyWith(
                       fontSize: isWide ? 21 : 22,
-                      fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
                       color: colorScheme.onSurface,
                     ),
@@ -288,8 +288,7 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       'Dining & Eateries Portal',
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w500,
                         color: colorScheme.onSurfaceVariant,
                         letterSpacing: 0.1,
@@ -338,6 +337,7 @@ class HomeScreen extends StatelessWidget {
                     tooltip: 'Change Caterer Mess',
                     position: PopupMenuPosition.under,
                     offset: const Offset(0, 10),
+                    borderRadius: BorderRadius.circular(21),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(
@@ -375,7 +375,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       );
                     }).toList(),
-                    child: Container(
+                    child: Ink(
                       height: 42,
                       padding: const EdgeInsets.only(left: 6, right: 12),
                       decoration: BoxDecoration(
@@ -408,9 +408,9 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             messProvider.currentMessName,
-                            style: TextStyle(
+                            style:
+                                theme.textTheme.labelLargeEmphasized?.copyWith(
                               fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
                               color: colorScheme.onSurface,
                             ),
                           ),
@@ -436,7 +436,7 @@ class HomeScreen extends StatelessWidget {
                     child: InkWell(
                       onTap: () => themeProvider.toggleTheme(),
                       borderRadius: BorderRadius.circular(21),
-                      child: Container(
+                      child: Ink(
                         height: 42,
                         width: 42,
                         decoration: BoxDecoration(
@@ -474,9 +474,7 @@ class HomeScreen extends StatelessWidget {
                 children: const [Mess(), UnderBelly(), Mayuri(), Canteen()],
               )
             : UpgradeAlert(
-                dialogStyle: Platform.isAndroid
-                    ? UpgradeDialogStyle.material
-                    : UpgradeDialogStyle.cupertino,
+                dialogStyle: UpgradeDialogStyle.material,
                 barrierDismissible: false,
                 upgrader: Upgrader(
                   durationUntilAlertAgain: const Duration(days: 1),

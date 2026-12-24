@@ -1,109 +1,155 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vit_bhopal_mess/models/menu_item.dart';
 
-class CanteenViewModel with ChangeNotifier {
-  final List<MenuItem> _allCatalogItems;
-  late final List<MenuItem> _initialTemplateItems;
-  List<MenuItem> _workingItems = [];
+/// Reusable ViewModel managing search, category filter, sorting, and cart state
+/// for an on-campus eatery catalog without mutating the source model list.
+class EateryViewModel with ChangeNotifier {
+  final String title;
+  final String? phoneNumber;
+  final List<MenuItem> _initialTemplateItems;
+  late List<MenuItem> _workingItems;
+
   String _searchQuery = '';
   String _selectedCategory = 'All';
 
-  CanteenViewModel({required List<MenuItem> catalogItems})
-      : _allCatalogItems = catalogItems {
-    _initialTemplateItems = _allCatalogItems
-        .map((item) => MenuItem(
-              name: item.name,
-              price: item.price,
-              category: item.category,
-              quantity: item.quantity,
-            ))
+  late List<String> _categories;
+  List<MenuItem> _filteredItems = const [];
+  List<MenuItem> _selectedItems = const [];
+  double _totalPrice = 0.0;
+
+  EateryViewModel({
+    required this.title,
+    required List<MenuItem> catalogItems,
+    this.phoneNumber,
+  }) : _initialTemplateItems =
+            catalogItems.map((item) => item.copyWith(quantity: 0)).toList() {
+    _workingItems = _initialTemplateItems
+        .map((item) => item.copyWith(quantity: 0))
         .toList();
-    _workingItems = List.from(_allCatalogItems);
+    _recomputeCategories();
+    _recomputeDerived();
   }
 
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
-  List<MenuItem> get allItems => _workingItems;
+  List<String> get categories => _categories;
+  List<MenuItem> get filteredItems => _filteredItems;
+  List<MenuItem> get selectedItems => _selectedItems;
+  int get selectedItemsCount => _selectedItems.length;
+  double get totalPrice => _totalPrice;
 
-  List<MenuItem> get selectedItems =>
-      _workingItems.where((item) => item.quantity > 0).toList();
+  void _recomputeCategories() {
+    final cats = _initialTemplateItems
+        .map((item) => item.category)
+        .where((cat) => cat != null && cat.isNotEmpty)
+        .cast<String>()
+        .toSet()
+        .toList()
+      ..sort();
+    _categories = List<String>.unmodifiable(['All', ...cats]);
+  }
 
-  int get selectedItemsCount =>
-      _workingItems.where((item) => item.quantity > 0).length;
-
-  double get totalPrice => _workingItems.fold(
-      0.0, (sum, item) => sum + (item.price * item.quantity));
-
-  List<MenuItem> get filteredItems {
-    return _workingItems.where((item) {
-      final matchesSearch = _searchQuery.isEmpty ||
-          item.name.toLowerCase().contains(_searchQuery.toLowerCase());
+  void _recomputeDerived() {
+    final query = _searchQuery.toLowerCase();
+    _filteredItems = _workingItems.where((item) {
+      final matchesSearch =
+          query.isEmpty || item.name.toLowerCase().contains(query);
       final matchesCategory =
           _selectedCategory == 'All' || item.category == _selectedCategory;
       return matchesSearch && matchesCategory;
-    }).toList();
+    }).toList(growable: false);
+
+    final selected = <MenuItem>[];
+    var total = 0.0;
+    for (final item in _workingItems) {
+      if (item.quantity > 0) {
+        selected.add(item);
+        total += item.price * item.quantity;
+      }
+    }
+    _selectedItems = selected;
+    _totalPrice = total;
   }
 
   void setSearchQuery(String query) {
-    if (_searchQuery != query) {
-      _searchQuery = query;
-      notifyListeners();
-    }
+    if (_searchQuery == query) return;
+    _searchQuery = query;
+    _recomputeDerived();
+    notifyListeners();
   }
 
   void setCategory(String category) {
-    if (_selectedCategory != category) {
-      _selectedCategory = category;
-      notifyListeners();
-    }
+    if (_selectedCategory == category) return;
+    _selectedCategory = category;
+    _recomputeDerived();
+    notifyListeners();
   }
 
   void incrementQuantity(MenuItem item) {
     item.quantity++;
+    _recomputeDerived();
     notifyListeners();
   }
 
   void decrementQuantity(MenuItem item) {
-    if (item.quantity > 0) {
-      item.quantity--;
-      notifyListeners();
-    }
-  }
-
-  void removeItem(MenuItem item) {
-    item.quantity = 0;
+    if (item.quantity <= 0) return;
+    item.quantity--;
+    _recomputeDerived();
     notifyListeners();
   }
 
   void sortByPriceAscending() {
     _workingItems.sort((a, b) => a.price.compareTo(b.price));
+    _recomputeDerived();
     notifyListeners();
   }
 
   void sortByPriceDescending() {
     _workingItems.sort((a, b) => b.price.compareTo(a.price));
+    _recomputeDerived();
     notifyListeners();
   }
 
   void resetSort() {
-    final Map<String, int> quantityMap = {
-      for (var item in _workingItems) item.name: item.quantity
+    final quantityMap = <String, int>{
+      for (final item in _workingItems) item.name: item.quantity,
     };
-    _workingItems = _initialTemplateItems.map((item) {
-      return MenuItem(
-        name: item.name,
-        price: item.price,
-        category: item.category,
-        quantity: quantityMap[item.name] ?? 0,
-      );
-    }).toList();
+    _workingItems = _initialTemplateItems
+        .map((item) => item.copyWith(quantity: quantityMap[item.name] ?? 0))
+        .toList();
+    _recomputeDerived();
     notifyListeners();
   }
 
   void clearAllQuantities() {
-    for (var item in _workingItems) {
+    for (final item in _workingItems) {
       item.quantity = 0;
     }
+    _recomputeDerived();
     notifyListeners();
   }
+
+  /// Syncs cached derived values after an external cart screen modifies items.
+  void refresh() {
+    _recomputeDerived();
+    notifyListeners();
+  }
+}
+
+/// Typed provider marker for Canteen eatery state.
+class CanteenViewModel extends EateryViewModel {
+  CanteenViewModel({required super.catalogItems})
+      : super(title: 'Canteen Order');
+}
+
+/// Typed provider marker for Mayuri eatery state.
+class MayuriViewModel extends EateryViewModel {
+  MayuriViewModel({required super.catalogItems})
+      : super(title: "Mayuri's Order");
+}
+
+/// Typed provider marker for UnderBelly eatery state.
+class UnderBellyViewModel extends EateryViewModel {
+  UnderBellyViewModel({required super.catalogItems})
+      : super(title: 'UnderBelly Order', phoneNumber: '8969073110');
 }

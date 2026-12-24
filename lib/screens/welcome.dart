@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:vit_bhopal_mess/provider/mess_provider.dart';
+import 'package:vit_bhopal_mess/utils/app_motion.dart';
 import '/provider/theme_provider.dart';
 import 'home_screen.dart';
 
@@ -28,8 +29,9 @@ class _WelcomeState extends State<Welcome> {
     final messProvider = Provider.of<MessProvider>(context);
     final colorScheme = Theme.of(context).colorScheme;
 
-    final bodyStyle = TextStyle(
-      fontSize: 16,
+    final textTheme = Theme.of(context).textTheme;
+
+    final bodyStyle = textTheme.bodyLarge?.copyWith(
       color: colorScheme.onSurfaceVariant,
       height: 1.4,
     );
@@ -38,13 +40,17 @@ class _WelcomeState extends State<Welcome> {
       bodyFlex: 3,
       imageFlex: 4,
       safeArea: 80,
-      titleTextStyle: TextStyle(
-        fontSize: 26,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
-        color: colorScheme.onSurface,
-      ),
-      bodyTextStyle: bodyStyle,
+      titleTextStyle: textTheme.headlineMediumEmphasized?.copyWith(
+            letterSpacing: -0.5,
+            color: colorScheme.onSurface,
+          ) ??
+          TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+            color: colorScheme.onSurface,
+          ),
+      bodyTextStyle: bodyStyle ?? const TextStyle(fontSize: 16),
       bodyPadding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
       pageColor: Colors.transparent,
       imagePadding: EdgeInsets.zero,
@@ -66,16 +72,21 @@ class _WelcomeState extends State<Welcome> {
                   title: "Welcome to\nVIT Bhopal Mess",
                   body:
                       "Easily track what meal is being served right now at VIT Bhopal.",
-                  image: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.restaurant_rounded,
-                      color: colorScheme.primary,
-                      size: 140,
+                  image: GentleScaleEntrance(
+                    beginScale: 0.88,
+                    child: Container(
+                      padding: const EdgeInsets.all(36),
+                      decoration: ShapeDecoration(
+                        color: colorScheme.primary.withValues(alpha: 0.15),
+                        shape: MaterialShapeBorder(
+                          shape: MaterialShapes.softBurst,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.restaurant_rounded,
+                        color: colorScheme.primary,
+                        size: 120,
+                      ),
                     ),
                   ),
                   decoration: pageDecoration,
@@ -84,16 +95,21 @@ class _WelcomeState extends State<Welcome> {
                   title: "Choose Your Mess",
                   body:
                       "Select the mess caterer according to your hostel block.",
-                  image: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.food_bank_rounded,
-                      color: colorScheme.primary,
-                      size: 140,
+                  image: GentleScaleEntrance(
+                    beginScale: 0.88,
+                    child: Container(
+                      padding: const EdgeInsets.all(36),
+                      decoration: ShapeDecoration(
+                        color: colorScheme.primary.withValues(alpha: 0.15),
+                        shape: MaterialShapeBorder(
+                          shape: MaterialShapes.cookie9Sided,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.food_bank_rounded,
+                        color: colorScheme.primary,
+                        size: 120,
+                      ),
                     ),
                   ),
                   decoration: pageDecoration,
@@ -122,40 +138,20 @@ class _WelcomeState extends State<Welcome> {
                         underline: const SizedBox.shrink(),
                         icon: Icon(Icons.arrow_drop_down_rounded,
                             color: colorScheme.primary),
-                        items: const [
-                          DropdownMenuItem<int>(
-                            value: 1,
-                            child: Text(
-                              'Boys Hostel 1 CRCL Mess',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 2,
-                            child: Text(
-                              'Boys Hostel 2 & 3 Mayuri Mess',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 4,
-                            child: Text(
-                              'Boys Hostel 6 Safal Mess',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                          DropdownMenuItem<int>(
-                            value: 3,
-                            child: Text(
-                              'Girls Hostel AB Mess',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
+                        items: MessProvider.messNames.entries
+                            .map(
+                              (entry) => DropdownMenuItem<int>(
+                                value: entry.key,
+                                child: Text(
+                                  entry.value,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
                       ),
                     ),
                   ),
@@ -164,16 +160,21 @@ class _WelcomeState extends State<Welcome> {
                   title: "App Theme",
                   body:
                       "Choose between System Default, Light, and Dark themes anytime.",
-                  image: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.palette_rounded,
-                      color: colorScheme.primary,
-                      size: 140,
+                  image: GentleScaleEntrance(
+                    beginScale: 0.88,
+                    child: Container(
+                      padding: const EdgeInsets.all(36),
+                      decoration: ShapeDecoration(
+                        color: colorScheme.primary.withValues(alpha: 0.15),
+                        shape: MaterialShapeBorder(
+                          shape: MaterialShapes.sunny,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.palette_rounded,
+                        color: colorScheme.primary,
+                        size: 120,
+                      ),
                     ),
                   ),
                   decoration: pageDecoration,

@@ -1,6 +1,6 @@
-import 'package:animate_do/animate_do.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:vit_bhopal_mess/utils/app_motion.dart';
 import 'package:vit_bhopal_mess/widgets/dev_card.dart';
 import 'package:vit_bhopal_mess/widgets/responsive_layout.dart';
 
@@ -22,20 +22,24 @@ class Developer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 8),
-                child: Text(
-                  'Creator',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.primary,
-                    letterSpacing: 0.5,
+              StaggeredEntrance(
+                index: 0,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  child: Text(
+                    'Creator',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMediumEmphasized
+                        ?.copyWith(
+                          color: colorScheme.primary,
+                          letterSpacing: 0.5,
+                        ),
                   ),
                 ),
               ),
-              FadeInUp(
-                duration: const Duration(milliseconds: 300),
+              StaggeredEntrance(
+                index: 1,
                 child: DevCard(
                   name: "Paras Shenmare",
                   description: "21 | Yavatmal, Maharashtra",
@@ -70,21 +74,24 @@ class Developer extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 8),
-                child: Text(
-                  'Contributor',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.primary,
-                    letterSpacing: 0.5,
+              StaggeredEntrance(
+                index: 2,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  child: Text(
+                    'Contributor',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMediumEmphasized
+                        ?.copyWith(
+                          color: colorScheme.primary,
+                          letterSpacing: 0.5,
+                        ),
                   ),
                 ),
               ),
-              FadeInUp(
-                duration: const Duration(milliseconds: 300),
-                delay: const Duration(milliseconds: 150),
+              StaggeredEntrance(
+                index: 3,
                 child: DevCard(
                   name: "Aman Kumar",
                   description: "22 | Meerut, Uttar Pradesh",

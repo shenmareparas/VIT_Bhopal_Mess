@@ -87,7 +87,17 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
+    typography: Typography.material2025(colorScheme: colorScheme),
     scaffoldBackgroundColor: colorScheme.surface,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: AppBarTheme(
       centerTitle: true,
       elevation: 0,
@@ -150,37 +160,48 @@ ThemeData _buildTheme(ColorScheme colorScheme) {
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
+      variant: StyleVariant.material3Expressive,
       style: ElevatedButton.styleFrom(
         elevation: 1,
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
+      variant: StyleVariant.material3Expressive,
       style: FilledButton.styleFrom(
         elevation: 0,
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),
+    outlinedButtonTheme: const OutlinedButtonThemeData(
+      variant: StyleVariant.material3Expressive,
+    ),
+    textButtonTheme: const TextButtonThemeData(
+      variant: StyleVariant.material3Expressive,
+    ),
+    iconButtonTheme: const IconButtonThemeData(
+      variant: StyleVariant.material3Expressive,
+    ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
+      variant: StyleVariant.material3Expressive,
       elevation: 2,
       highlightElevation: 4,
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
+    ),
+    loadingIndicatorTheme: LoadingIndicatorThemeData(
+      color: colorScheme.onPrimaryContainer,
+      containerColor: colorScheme.primaryContainer,
+    ),
+    tooltipTheme: const TooltipThemeData(
+      showOnFocus: true,
+      ignorePointer: false,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

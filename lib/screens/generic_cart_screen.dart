@@ -1,9 +1,9 @@
-import 'package:animate_do/animate_do.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:vit_bhopal_mess/models/menu_item.dart';
+import 'package:vit_bhopal_mess/utils/app_motion.dart';
 import 'package:vit_bhopal_mess/widgets/responsive_layout.dart';
 
 class GenericCartScreen extends StatefulWidget {
@@ -102,8 +102,8 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
         widget.phoneNumber != null && widget.phoneNumber!.isNotEmpty;
     final hasItems = widget.selectedItems.isNotEmpty;
 
-    final emptyView = FadeInUp(
-      duration: const Duration(milliseconds: 300),
+    final emptyView = StaggeredEntrance(
+      beginOffset: const Offset(0, 12),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -205,9 +205,17 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
                                   Future.delayed(
                                     const Duration(milliseconds: 300),
                                     () {
+                                      if (!mounted) return;
+                                      final currentIndex =
+                                          widget.selectedItems.indexOf(item);
+                                      if (currentIndex == -1) return;
                                       setState(() {
-                                        widget.selectedItems.removeAt(index);
-                                        _fadeOutList.removeAt(index);
+                                        widget.selectedItems
+                                            .removeAt(currentIndex);
+                                        if (currentIndex <
+                                            _fadeOutList.length) {
+                                          _fadeOutList.removeAt(currentIndex);
+                                        }
                                       });
                                     },
                                   );
@@ -218,8 +226,8 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            '${item.quantity}',
+                          child: RollingCounterText(
+                            text: '${item.quantity}',
                             style: TextStyle(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.w800,
@@ -247,15 +255,22 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
             ),
           );
 
-          return _fadeOutList[index]
-              ? FadeOutRight(
-                  duration: const Duration(milliseconds: 300),
-                  child: widgetContent,
-                )
-              : FadeInUp(
-                  duration: const Duration(milliseconds: 250),
-                  child: widgetContent,
-                );
+          return AnimatedOpacity(
+            duration: AppMotion.standardDuration,
+            curve: AppMotion.exitCurve,
+            opacity: _fadeOutList[index] ? 0.0 : 1.0,
+            child: AnimatedSlide(
+              duration: AppMotion.standardDuration,
+              curve: AppMotion.exitCurve,
+              offset: _fadeOutList[index] ? const Offset(0.18, 0) : Offset.zero,
+              child: StaggeredEntrance(
+                index: index,
+                duration: AppMotion.standardDuration,
+                beginOffset: const Offset(0, 10),
+                child: widgetContent,
+              ),
+            ),
+          );
         },
       ),
     );
@@ -276,9 +291,8 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
         children: [
           Text(
             'Order Breakdown',
-            style: TextStyle(
+            style: theme.textTheme.titleMediumEmphasized?.copyWith(
               fontSize: 18,
-              fontWeight: FontWeight.w700,
               color: colorScheme.onSurface,
             ),
           ),
@@ -315,11 +329,10 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
                   color: colorScheme.onSurface,
                 ),
               ),
-              Text(
-                '₹${totalPrice.toStringAsFixed(0)}',
-                style: TextStyle(
+              RollingCounterText(
+                text: '₹${totalPrice.toStringAsFixed(0)}',
+                style: theme.textTheme.headlineSmallEmphasized?.copyWith(
                   fontSize: 22,
-                  fontWeight: FontWeight.w800,
                   color: colorScheme.primary,
                 ),
               ),
@@ -333,9 +346,6 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
               label: const Text('Send Order on WhatsApp'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -348,9 +358,6 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
               label: const Text('Call Caterer'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
               ),
             ),
           ],
@@ -428,11 +435,11 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          '₹${totalPrice.toStringAsFixed(0)}',
-                          style: TextStyle(
+                        RollingCounterText(
+                          text: '₹${totalPrice.toStringAsFixed(0)}',
+                          style:
+                              theme.textTheme.headlineSmallEmphasized?.copyWith(
                             fontSize: 22,
-                            fontWeight: FontWeight.w800,
                             color: colorScheme.primary,
                           ),
                         ),
@@ -444,9 +451,6 @@ class _GenericCartScreenState extends State<GenericCartScreen> {
                         icon: const FaIcon(FontAwesomeIcons.whatsapp, size: 18),
                         label: const Text('Send Order'),
                         style: FilledButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 12),
                         ),

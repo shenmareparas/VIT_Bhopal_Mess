@@ -1,12 +1,11 @@
 import 'dart:io';
-import 'package:animate_do/animate_do.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:vit_bhopal_mess/provider/mess_provider.dart';
 import 'package:vit_bhopal_mess/provider/theme_provider.dart';
+import 'package:vit_bhopal_mess/utils/app_motion.dart';
 import 'package:vit_bhopal_mess/widgets/responsive_layout.dart';
 
 class Settings extends StatelessWidget {
@@ -29,8 +28,9 @@ class Settings extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            FadeInUp(
-              duration: const Duration(milliseconds: 300),
+            StaggeredEntrance(
+              index: 0,
+              beginOffset: const Offset(0, -14),
               child: _buildSectionHeader(
                 context: context,
                 icon: Icons.restaurant_menu_rounded,
@@ -38,8 +38,9 @@ class Settings extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            FadeInUp(
-              duration: const Duration(milliseconds: 300),
+            StaggeredEntrance(
+              index: 1,
+              beginOffset: const Offset(0, -16),
               child: Card(
                 elevation: 0,
                 color: colorScheme.surfaceContainerLow,
@@ -60,71 +61,46 @@ class Settings extends StatelessWidget {
                   },
                   child: Column(
                     children: [
-                      _buildMessTile(
-                        context: context,
-                        title: 'Boys Hostel 1 CRCL Mess',
-                        value: 1,
-                        groupValue: messProvider.selectedMess,
-                        isIOS: isIOS,
-                        onChanged: (val) {
-                          if (isIOS) HapticFeedback.selectionClick();
-                          messProvider.setSelectedMess(val);
-                        },
-                      ),
-                      _buildDivider(context),
-                      _buildMessTile(
-                        context: context,
-                        title: 'Boys Hostel 2 & 3 Mayuri Mess',
-                        value: 2,
-                        groupValue: messProvider.selectedMess,
-                        isIOS: isIOS,
-                        onChanged: (val) {
-                          if (isIOS) HapticFeedback.selectionClick();
-                          messProvider.setSelectedMess(val);
-                        },
-                      ),
-                      _buildDivider(context),
-                      _buildMessTile(
-                        context: context,
-                        title: 'Boys Hostel 6 Safal Mess',
-                        value: 4,
-                        groupValue: messProvider.selectedMess,
-                        isIOS: isIOS,
-                        onChanged: (val) {
-                          if (isIOS) HapticFeedback.selectionClick();
-                          messProvider.setSelectedMess(val);
-                        },
-                      ),
-                      _buildDivider(context),
-                      _buildMessTile(
-                        context: context,
-                        title: 'Girls Hostel AB Mess',
-                        value: 3,
-                        groupValue: messProvider.selectedMess,
-                        isIOS: isIOS,
-                        onChanged: (val) {
-                          if (isIOS) HapticFeedback.selectionClick();
-                          messProvider.setSelectedMess(val);
-                        },
-                      ),
+                      for (var i = 0;
+                          i < MessProvider.messNames.entries.length;
+                          i++) ...[
+                        if (i > 0) _buildDivider(context),
+                        _buildMessTile(
+                          context: context,
+                          title:
+                              MessProvider.messNames.entries.elementAt(i).value,
+                          value:
+                              MessProvider.messNames.entries.elementAt(i).key,
+                          groupValue: messProvider.selectedMess,
+                          isIOS: isIOS,
+                          onChanged: (val) {
+                            if (isIOS) HapticFeedback.selectionClick();
+                            messProvider.setSelectedMess(val);
+                          },
+                        ),
+                      ],
                     ],
                   ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
-              child: Text(
-                'Mess menu and timing schedules reflect your selected caterer across all meal tabs automatically.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: colorScheme.onSurfaceVariant,
+            StaggeredEntrance(
+              index: 2,
+              beginOffset: const Offset(0, -12),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
+                child: Text(
+                  'Mess menu and timing schedules reflect your selected caterer across all meal tabs automatically.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
-            FadeInUp(
-              duration: const Duration(milliseconds: 300),
-              delay: const Duration(milliseconds: 150),
+            StaggeredEntrance(
+              index: 3,
+              beginOffset: const Offset(0, -14),
               child: _buildSectionHeader(
                 context: context,
                 icon: Icons.palette_outlined,
@@ -132,9 +108,9 @@ class Settings extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            FadeInUp(
-              duration: const Duration(milliseconds: 300),
-              delay: const Duration(milliseconds: 150),
+            StaggeredEntrance(
+              index: 4,
+              beginOffset: const Offset(0, -16),
               child: Card(
                 elevation: 0,
                 color: colorScheme.surfaceContainerLow,
@@ -153,9 +129,7 @@ class Settings extends StatelessWidget {
                       subtitle: 'Follow device system appearance',
                       themeType: ThemeType.system,
                       groupValue: themeProvider.currentThemeType,
-                      icon: isIOS
-                          ? CupertinoIcons.device_phone_portrait
-                          : Icons.brightness_auto_rounded,
+                      icon: Icons.brightness_auto_rounded,
                       isIOS: isIOS,
                       onChanged: (type) {
                         if (isIOS) HapticFeedback.selectionClick();
@@ -169,9 +143,7 @@ class Settings extends StatelessWidget {
                       subtitle: 'Always use light mode',
                       themeType: ThemeType.light,
                       groupValue: themeProvider.currentThemeType,
-                      icon: isIOS
-                          ? CupertinoIcons.sun_max_fill
-                          : Icons.light_mode_rounded,
+                      icon: Icons.light_mode_rounded,
                       isIOS: isIOS,
                       onChanged: (type) {
                         if (isIOS) HapticFeedback.selectionClick();
@@ -185,9 +157,7 @@ class Settings extends StatelessWidget {
                       subtitle: 'Always use dark mode',
                       themeType: ThemeType.dark,
                       groupValue: themeProvider.currentThemeType,
-                      icon: isIOS
-                          ? CupertinoIcons.moon_fill
-                          : Icons.dark_mode_rounded,
+                      icon: Icons.dark_mode_rounded,
                       isIOS: isIOS,
                       onChanged: (type) {
                         if (isIOS) HapticFeedback.selectionClick();
@@ -195,6 +165,19 @@ class Settings extends StatelessWidget {
                       },
                     ),
                   ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+            StaggeredEntrance(
+              index: 5,
+              beginOffset: const Offset(0, -10),
+              child: Center(
+                child: Text(
+                  'VIT Bhopal Mess · v1.2.0',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                 ),
               ),
             ),
@@ -210,13 +193,12 @@ class Settings extends StatelessWidget {
     required String title,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(left: 12, bottom: 4),
       child: Text(
         title,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+        style: textTheme.labelMediumEmphasized?.copyWith(
           color: colorScheme.primary,
           letterSpacing: 0.8,
         ),
@@ -248,7 +230,9 @@ class Settings extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       onTap: () => onChanged(value),
-      leading: Container(
+      leading: AnimatedContainer(
+        duration: AppMotion.shortDuration,
+        curve: AppMotion.standardCurve,
         padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
           color: isSelected
@@ -257,7 +241,7 @@ class Settings extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(
-          isIOS ? CupertinoIcons.building_2_fill : Icons.apartment_rounded,
+          Icons.apartment_rounded,
           size: 18,
           color:
               isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
@@ -265,19 +249,30 @@ class Settings extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: TextStyle(
+        style: (isSelected
+                ? Theme.of(context).textTheme.titleSmallEmphasized
+                : Theme.of(context).textTheme.bodyLarge)
+            ?.copyWith(
           fontSize: 15,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
           color: colorScheme.onSurface,
         ),
       ),
-      trailing: isSelected
-          ? Icon(
-              isIOS ? CupertinoIcons.checkmark_alt : Icons.check_circle_rounded,
-              color: colorScheme.primary,
-              size: 20,
-            )
-          : null,
+      trailing: AnimatedSwitcher(
+        duration: AppMotion.shortDuration,
+        switchInCurve: AppMotion.emphasizedCurve,
+        transitionBuilder: (child, animation) => ScaleTransition(
+          scale: animation,
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: isSelected
+            ? Icon(
+                Icons.check_circle_rounded,
+                key: const ValueKey<String>('checked'),
+                color: colorScheme.primary,
+                size: 20,
+              )
+            : const SizedBox.shrink(key: ValueKey<String>('unchecked')),
+      ),
     );
   }
 
@@ -297,7 +292,9 @@ class Settings extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       onTap: () => onChanged(themeType),
-      leading: Container(
+      leading: AnimatedContainer(
+        duration: AppMotion.shortDuration,
+        curve: AppMotion.standardCurve,
         padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
           color: isSelected
@@ -314,9 +311,11 @@ class Settings extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: TextStyle(
+        style: (isSelected
+                ? Theme.of(context).textTheme.titleSmallEmphasized
+                : Theme.of(context).textTheme.bodyLarge)
+            ?.copyWith(
           fontSize: 15,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
           color: colorScheme.onSurface,
         ),
       ),
@@ -327,13 +326,22 @@ class Settings extends StatelessWidget {
           color: colorScheme.onSurfaceVariant,
         ),
       ),
-      trailing: isSelected
-          ? Icon(
-              isIOS ? CupertinoIcons.checkmark_alt : Icons.check_circle_rounded,
-              color: colorScheme.primary,
-              size: 20,
-            )
-          : null,
+      trailing: AnimatedSwitcher(
+        duration: AppMotion.shortDuration,
+        switchInCurve: AppMotion.emphasizedCurve,
+        transitionBuilder: (child, animation) => ScaleTransition(
+          scale: animation,
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: isSelected
+            ? Icon(
+                Icons.check_circle_rounded,
+                key: const ValueKey<String>('checked'),
+                color: colorScheme.primary,
+                size: 20,
+              )
+            : const SizedBox.shrink(key: ValueKey<String>('unchecked')),
+      ),
     );
   }
 }

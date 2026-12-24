@@ -3,7 +3,9 @@
 This document provides architectural context, directory structures, dependencies, and configuration details for the VIT Bhopal Mess project.
 
 ## Overview
+
 - **Application Name**: VIT Bhopal Mess
+- **Version**: `1.2.0+16`
 - **Application ID**: `com.shenmareparas.vit_mess`
 - **Web App URL**: `https://vitbmess.vercel.app/`
 - **Target Audience**: Students of VIT Bhopal University
@@ -27,38 +29,39 @@ VIT_Bhopal_Mess/
 │   └── Runner/
 │       └── Info.plist          # Configured with LSApplicationQueriesSchemes for external links
 ├── lib/
-│   ├── main.dart               # Entry point, MultiProvider setup, theme & mess initialization, splash screen, routing, AppScrollBehavior
+│   ├── main.dart               # Entry point, MultiProvider setup (Theme, Mess, Canteen/Mayuri/UnderBelly), cached firstLaunch check, 1x1 viewport guard, AppScrollBehavior
 │   ├── models/
-│   │   ├── menu_item.dart      # Unified MenuItem entity model
+│   │   ├── menu_item.dart      # Unified MenuItem entity model with copyWith
 │   │   └── map.dart            # Schedule catalogs and eatery food lists
-│   ├── parsers/
-│   │   └── mess_menu_paser.dart # Mess schedule and helper accessor functions
 │   ├── provider/
-│   │   ├── theme_provider.dart # Dynamic theme state management (System Default, Light, Dark) with M3 chip themes
-│   │   ├── mess_provider.dart  # Mess schedule, selected day/meal, messNames mapping, and SharedPreferences persistence
-│   │   └── canteen_view_model.dart # Eatery catalog, search, filter, and cart state management
+│   │   ├── theme_provider.dart # Dynamic theme state (System Default, Light, Dark) with M3E Typography.material2025, StyleVariant.material3Expressive, LoadingIndicatorTheme, TooltipTheme, and FadeForwards PageTransitionsTheme
+│   │   ├── mess_provider.dart  # Mess schedule, mealTimes, todayName, currentMealNow, messNames mapping, and SharedPreferences persistence
+│   │   └── canteen_view_model.dart # EateryViewModel + typed CanteenViewModel, MayuriViewModel, UnderBellyViewModel with cached filters/totals and deep-cloned items
 │   ├── screens/
-│   │   ├── about.dart          # About page, app info, confetti celebration with 1.5K+ downloads counter
-│   │   ├── canteen.dart        # Canteen menu, search, multi-column grid, and desktop cart integration
-│   │   ├── cart.dart           # Canteen cart route (wrapper for GenericCartScreen)
-│   │   ├── cartM.dart          # Mayuri cart route (wrapper for GenericCartScreen)
-│   │   ├── cartUB.dart         # UnderBelly cart route with WhatsApp order composer
-│   │   ├── generic_cart_screen.dart # Unified cart UI with responsive 2-column checkout on desktop
-│   │   ├── developer.dart      # Contributor profiles and social links with responsive 1-2 column layout
-│   │   ├── home_screen.dart    # Main screen holding the four primary tabs with adaptive desktop header
-│   │   ├── mayuri.dart         # Mayuri eatery menu, search, category chips, and desktop cart integration
-│   │   ├── mess.dart           # Mess menu display with time detection, inline day/meal chips on desktop, and reset FAB
-│   │   ├── settings.dart       # App settings, mess selection, iOS inset grouped design, and tri-state theme picker
-│   │   ├── underbelly.dart     # UnderBelly eatery menu, search, category chips, and desktop cart integration
-│   │   └── welcome.dart        # Onboarding introduction screen with responsive max-width centering
+│   │   ├── about.dart          # About page, ResizeImage logo, GentleScaleEntrance, staggered details/actions, and confetti celebration
+│   │   ├── canteen.dart        # Thin wrapper around EateryCatalogView<CanteenViewModel>
+│   │   ├── generic_cart_screen.dart # Unified cart UI with responsive 2-column checkout, RollingCounterText totals, and mounted-safe item removals
+│   │   ├── developer.dart      # Contributor profiles and social links with staggered headers and DevCard entrances
+│   │   ├── home_screen.dart    # Main screen holding the four primary tabs with adaptive desktop header and matched Ink/borderRadius controls
+│   │   ├── mayuri.dart         # Thin wrapper around EateryCatalogView<MayuriViewModel>
+│   │   ├── mess.dart           # Mess menu display dispatching to MessDesktopView on wide screens and compact dialog pickers + reset FAB on mobile
+│   │   ├── settings.dart       # App settings using MessProvider.messNames, top-to-bottom StaggeredEntrance cascade, animated checkmarks, and tri-state theme picker
+│   │   ├── underbelly.dart     # Thin wrapper around EateryCatalogView<UnderBellyViewModel>
+│   │   └── welcome.dart        # Onboarding introduction screen using MessProvider.messNames, MaterialShapeBorder hero badges, and GentleScaleEntrance
 │   ├── utils/
+│   │   ├── app_motion.dart     # Shared M3E motion tokens, cancellable StaggeredEntrance, GentleScaleEntrance, ContentSwitcher, and RollingCounterText
 │   │   ├── color_schemes.dart  # Material UI 3 Expressive color palettes with brand deep greens
 │   │   └── floating_snackbar.dart # Custom snackbar utilities
 │   └── widgets/
-│       ├── desktop_cart_panel.dart # Live order summary sidebar for desktop browser viewports
-│       ├── dev_card.dart       # Developer information card widget with platform-resilient URL launcher
-│       ├── menu_item_card.dart # Responsive food item card with hover elevations and counter controls
-│       └── responsive_layout.dart # Breakpoint helpers, ResponsiveContentWrapper, and layout builders
+│       ├── desktop_cart_panel.dart # Live order summary sidebar with callback-driven actions, ContentSwitcher, and RollingCounterText totals
+│       ├── dev_card.dart       # Developer information card widget with ResizeImage avatars and platform-resilient URL launcher
+│       ├── eatery_catalog_view.dart # Shared MVVM catalog view for Canteen, Mayuri, and UnderBelly
+│       ├── menu_item_card.dart # Responsive food item card with callback-driven AnimatedSize/AnimatedSwitcher quantity pill, RollingCounterText, and stale-hover reset
+│       ├── mess_desktop_view.dart # Desktop/tablet M3E Mess view with hero context header, meal selector cards, and hover-aware dish grid
+│       └── responsive_layout.dart # Breakpoints and ResponsiveContentWrapper
+├── test/                       # Unit tests for MessProvider and EateryViewModel
+│   ├── eatery_view_model_test.dart
+│   └── mess_provider_test.dart
 ├── web/                        # Web host assets and metadata configuration
 │   ├── favicon.png             # Web browser favicon
 │   ├── icon_circle.png         # Circular icon for web metadata and OpenGraph sharing
@@ -72,13 +75,13 @@ VIT_Bhopal_Mess/
 ## Key Technologies and Packages
 
 - **Framework**: Flutter 3.50+ / Dart 3.14+
-- **Design System**: `package:material_ui/material_ui.dart` (Material 3 Expressive) and `package:cupertino_ui/cupertino_ui.dart`
+- **Design System**: `package:material_ui/material_ui.dart` (`1.14.0`, pure Material 3 Expressive with `Typography.material2025`, `StyleVariant.material3Expressive`, `LoadingIndicator`, `MaterialShapes`) — no direct `cupertino_ui` or `cupertino_icons` usage
 - **Architecture**: Model-View-ViewModel (MVVM) powered by `provider`
-- **State Management**: `provider` (Theme, Mess, and Canteen ViewModels)
+- **State Management**: `provider` (`ThemeProvider`, `MessProvider`, `CanteenViewModel`, `MayuriViewModel`, `UnderBellyViewModel`)
 - **Persistent Storage**: `shared_preferences` (Persisting user preferences, selected mess, and theme mode)
 - **Theme Modes**: Tri-state theme support: System Default (default), Light Theme, and Dark Theme
-- **Animations and UI**: `animate_do`, `flutter_animate`, `confetti`, `introduction_screen`
-- **Iconography**: `cupertino_icons`, `font_awesome_flutter`
+- **Animations and UI**: Shared `AppMotion` helpers (`lib/utils/app_motion.dart`), `confetti`, `introduction_screen`
+- **Iconography**: Material `Icons` and `font_awesome_flutter`
 - **Utilities**: `intl`, `url_launcher`, `share_plus`, `upgrader`
 
 ## Architectural Design (MVVM)
@@ -114,9 +117,10 @@ The project strictly follows the Model-View-ViewModel (MVVM) architectural patte
 - **Desktop Live Side-Cart (`DesktopCartPanel`)**:
   - Rendered alongside menu catalogs on desktop viewports (>= 1024px).
   - Displays real-time selected items, quantity increments/decrements, removal, price calculation, and direct WhatsApp or phone order dispatch.
-- **Direct Selectors on Desktop Mess View**:
-  - Replaces modal selection dialogs with inline horizontal filter chips for days (Monday through Sunday) and meals (Breakfast, Lunch, Snacks, Dinner).
-  - Automatically highlights the current day and active meal slot.
+- **Desktop Mess View (`MessDesktopView`)**:
+  - Context hero header card showing the active meal badge (`MaterialShapeBorder` with `MaterialShapes.cookie9Sided`), day/meal title, `SERVING NOW` / `TODAY` status pill, meal timing, caterer name, item count, and inline `Now` button.
+  - Stadium-shaped day selector chips and 4 equal-width meal selector cards with distinct icons and timings.
+  - Responsive hover-aware dish grid with zero-padded index badges and empty state.
 - **Multi-Column Catalog Grids**:
   - Dynamically switches from a single-column list on mobile to 2, 3, or 4 columns on tablet and desktop monitors.
 - **Desktop Ergonomics**:
@@ -128,16 +132,27 @@ The project strictly follows the Model-View-ViewModel (MVVM) architectural patte
 - **Web Platform Safety**:
   - Runtime `Platform` checks from `dart:io` are guarded by `!kIsWeb` to prevent crashes on Flutter Web. Mobile-specific APIs (`SystemChrome.setPreferredOrientations`, `UpgradeAlert`) run only on native platforms.
 
+## Motion System
+
+- **Centralized Tokens (`lib/utils/app_motion.dart`)**: Material 3 durations (`180ms`, `260ms`, `320ms`), curves (`Easing.standard`, `Easing.emphasizedDecelerate`, `Easing.emphasizedAccelerate`), and capped stagger delays (`35ms` step, max index `8`).
+- **Reusable Primitives**:
+  - `StaggeredEntrance`: Subtle fade + directional slide for lists, cards, and headers.
+  - `GentleScaleEntrance`: Scale + fade for hero shapes and logos.
+  - `ContentSwitcher`: Fade + slide `AnimatedSwitcher` for meal/day changes, empty states, and populated catalogs.
+  - `RollingCounterText`: Vertical rolling numeric ticker for cart quantities, item counts, and totals.
+- **Navigation Transitions**: Configured in `ThemeData.pageTransitionsTheme` using `FadeForwardsPageTransitionsBuilder` across all platforms.
+- **Accessibility**: All motion helpers check `MediaQuery.disableAnimationsOf(context)` and render instant transitions when reduced motion is enabled.
+
 ## Android Configuration Details
 
 - **Compile SDK**: `flutter.compileSdkVersion` (Resolves to Android SDK 36)
 - **Target SDK**: `flutter.targetSdkVersion` (Resolves to Android SDK 36)
 - **Minimum SDK**: `flutter.minSdkVersion` (Resolves to Android SDK 24)
 - **Gradle Version**: `9.5.0`
-- **Android Gradle Plugin (AGP)**: `9.3.1`
+- **Android Gradle Plugin (AGP)**: `9.3.1` (Built-in Kotlin enabled via `android.builtInKotlin=true`)
 - **Kotlin Version**: `2.4.20`
 - **Java Compatibility**: `JavaVersion.VERSION_17` (Source and Target)
-- **JVM Target**: `17`
+- **JVM Target**: `17` (configured via `kotlin.compilerOptions.jvmTarget`)
 - **Gradle JVM Args**: `-Xmx4096M -XX:MaxMetaspaceSize=1024m`
 
 ## iOS and Web Configuration Details
@@ -148,4 +163,4 @@ The project strictly follows the Model-View-ViewModel (MVVM) architectural patte
 - **Platform Experience**: iOS inset grouped cards, `CupertinoSwitch`, and tactile haptic feedback.
 - **Xcode / iOS Support**: Tested and verified up to iOS 27.2 simulators.
 - **WebAssembly (Wasm)**: Fully supported and verified via `flutter build web --wasm` with WasmGC.
-- **Web Metadata & Sharing**: Configured OpenGraph (`og:type`, `og:url`, `og:title`, `og:description`, `og:image`), Twitter Cards (`twitter:card`, `twitter:url`, `twitter:title`, `twitter:description`, `twitter:image`), and `theme-color` meta tags in `web/index.html`.
+- **Web Metadata & Sharing**: Configured OpenGraph (`og:type`, `og:url`, `og:title`, `og:description`, absolute `og:image`), Twitter Cards (`twitter:card`, `twitter:url`, `twitter:title`, `twitter:description`, absolute `twitter:image`), and `theme-color` meta tags in `web/index.html`, with a lightweight CSS ring loader and non-blocking `runApp()` handoff.
